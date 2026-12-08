@@ -1,0 +1,9 @@
+{
+  "name": "Mon casque",
+  "short_name": "Casque",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#e9e6e1",
+  "theme_color": "#1c1a18",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

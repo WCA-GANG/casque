@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mon casque</title>
+<meta name="theme-color" content="#1c1a18">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calme, clair, chaque réglage expliqué comme à un ami.
+   IDEA: la notice d'un objet bien fini, un chapitre par fonction du casque.
+   PICTURE: l'écouteur droit dessiné avec ses zones tactiles.
+   COLOUR and TYPE: graphite, platine, cuivre (les couleurs du casque) ; Outfit.
+   LAYOUT: une colonne, des cartes empilées, lisible au pouce sur téléphone. */
+:root{color-scheme:light dark;
+--bg:light-dark(#e9e6e1,#141312);--card:light-dark(#ffffff,#1f1d1b);--ink:light-dark(#1c1a18,#efebe6);
+--mute:light-dark(#6b655e,#a59d94);--line:light-dark(#d8d3cc,#34302c);--cu:light-dark(#a85f34,#d98a5c);
+--cu-soft:light-dark(#f4e4d9,#3a2a20);--ok:light-dark(#2f7a4b,#6cc08c);--warn:light-dark(#b23a1e,#ef7d5e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Outfit,system-ui,sans-serif;overflow-x:clip}
+main{max-width:640px;margin:0 auto;padding:16px 14px 80px}
+h1{font-size:32px;line-height:1.05;margin:8px 0 4px;text-wrap:balance}
+h2{font-size:22px;line-height:1.15;margin:0 0 6px}
+h3{font-size:17px;margin:18px 0 4px}
+p{margin:6px 0}
+.sub{color:var(--mute);margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 16px;margin:14px 0}
+.hot{border:2px solid var(--cu)}
+.why{background:var(--cu-soft);border-radius:12px;padding:10px 12px;margin:10px 0;font-size:15px}
+.why b{color:var(--cu)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row .t{font-weight:600}
+.row .d{color:var(--mute);font-size:14px;line-height:1.4}
+button,select{font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px}
+button{cursor:pointer;font-weight:600}
+button.main{background:var(--cu);color:#fff;border:0;width:100%;font-size:18px;min-height:54px}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--cu);outline-offset:2px}
+button:disabled{opacity:.5}
+select{width:100%;margin-top:6px}
+.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px;margin-top:8px}
+.seg button{padding:8px 4px;font-size:15px;line-height:1.2}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sw{position:relative;flex:none;width:58px;height:34px;border-radius:20px;border:0;background:var(--line);padding:0;min-height:34px}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:left .2s}
+.sw[aria-checked=true]{background:var(--ok)}.sw[aria-checked=true]::after{left:27px}
+@media (prefers-reduced-motion:reduce){.sw::after{transition:none}}
+input[type=range]{width:100%;accent-color:var(--cu);height:32px}
+.lvl{display:flex;justify-content:space-between;font-size:14px;color:var(--mute)}
+.status{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.pill{background:var(--bg);border-radius:20px;padding:4px 12px;font-size:14px}
+.pill b{font-weight:700}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--mute);margin-right:6px}
+.on .dot{background:var(--ok)}
+.eq{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-top:10px;text-align:center;font-size:13px}
+.eq input{writing-mode:vertical-lr;direction:rtl;width:32px;height:150px;margin:0 auto;display:block}
+.eq .v{font-weight:700;font-size:14px}
+.gest{display:grid;grid-template-columns:60px minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.gest svg{width:60px;height:60px}
+.fig{display:flex;justify-content:center;margin:8px 0}
+.fig svg{width:min(100%,300px);height:auto}
+.msg{border-radius:12px;padding:10px 12px;margin-top:10px;font-size:15px;display:none}
+.msg.show{display:block}.msg.err{background:#f8dcd3;color:#6d1d08}.msg.inf{background:var(--cu-soft)}
+details{margin-top:8px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+pre{background:var(--bg);border-radius:10px;padding:10px;font-size:12px;max-height:260px;overflow:auto;white-space:pre-wrap;word-break:break-all}
+.toc{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px}
+.toc a{flex:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:20px;padding:6px 12px;text-decoration:none;font-size:14px}
+.locked .ctl{pointer-events:none;opacity:.45}
+.tag{font-size:12px;background:var(--line);border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px;font-weight:600}
+</style>
+</head>
+<body class="locked">
+<main>
+<h1>Mon casque</h1>
+<p class="sub">Sony WH-1000XM4 · tous les réglages, expliqués simplement.</p>
+
+<section class="card" id="cx">
+  <button class="main" id="btnConnect">Se connecter au casque</button>
+  <div class="status">
+    <span class="pill" id="pState"><span class="dot"></span>Pas connecté</span>
+    <span class="pill">Batterie <b id="pBat">–</b></span>
+    <span class="pill">Qualité <b id="pCodec">–</b></span>
+    <span class="pill">Version <b id="pFw">–</b></span>
+  </div>
+  <div class="msg" id="msg"></div>
+  <details>
+    <summary>Ça ne se connecte pas ?</summary>
+    <p>1. Le casque doit être allumé et déjà relié en Bluetooth au téléphone.</p>
+    <p>2. Ferme complètement l'appli Sony « Headphones Connect » si elle est installée : elle garde la ligne de réglage pour elle. (Paramètres du téléphone → Applis → Sony → Forcer l'arrêt.)</p>
+    <p>3. Utilise <b>Chrome</b> sur Android. Sur iPhone ce n'est pas possible : Apple bloque ce type de connexion.</p>
+    <p>4. Dans la fenêtre de choix, touche le casque, puis « Associer » / « Connecter ».</p>
+    <p><button id="btnAlt">Essayer l'autre canal de réglage</button></p>
+    <p><button id="btnDemo">Voir la page sans casque (démo)</button></p>
+  </details>
+</section>
+
+<nav class="toc" aria-label="Sections">
+  <a href="#stc">Speak-to-Chat</a><a href="#nc">Réduction de bruit</a><a href="#eqs">Égaliseur</a>
+  <a href="#ctl">Commandes</a><a href="#port">Capteur de port</a><a href="#autres">Autres</a><a href="#gestes">Gestes cachés</a>
+</nav>
+
+<section class="card hot" id="stc">
+  <h2>Speak-to-Chat <span class="tag">ton souci</span></h2>
+  <p>Quand tu parles, le casque coupe la musique et laisse passer les sons extérieurs, pour que tu puisses discuter sans l'enlever. Il réagit à <b>ta</b> voix (micros près de la bouche)… mais aussi quand tu chantes, tousses ou te racles la gorge.</p>
+  <div class="row ctl"><div><div class="t">Speak-to-Chat</div><div class="d">Désactivé = la musique et la réduction de bruit ne se coupent plus quand tu parles.</div></div>
+    <button class="sw" role="switch" aria-checked="false" id="stcOn" aria-label="Speak-to-Chat"></button></div>
+  <div class="why"><b>Pourquoi il revient tout seul ?</b> Un appui de <b>deux doigts</b> maintenu ~2 s sur l'écouteur droit l'allume ou l'éteint. En remettant le casque ou en le tenant à deux doigts, tu le réactives sans le savoir.</div>
+  <details class="ctl"><summary>Réglages fins (si tu le gardes)</summary>
+    <h3>Sensibilité de détection</h3>
+    <p class="d">À quel point il faut parler fort pour le déclencher. « Faible » = il faut vraiment parler.</p>
+    <div class="seg" data-k="stcSens"><button data-v="0">Auto</button><button data-v="1">Élevée</button><button data-v="2">Faible</button></div>
+    <h3>Retour à la musique</h3>
+    <p class="d">Combien de temps après ta dernière parole la musique reprend.</p>
+    <div class="seg" data-k="stcTime"><button data-v="0">Court ~5 s</button><button data-v="1">Normal ~15 s</button><button data-v="2">Long ~30 s</button><button data-v="3">Jamais seul</button></div>
+    <div class="row"><div><div class="t">Voix mise en avant</div><div class="d">Pendant la pause, garde surtout les voix des gens autour et baisse les bruits.</div></div>
+      <button class="sw" role="switch" aria-checked="false" id="stcFocus" aria-label="Voix mise en avant"></button></div>
+  </details>
+</section>
+
+<section class="card" id="nc">
+  <h2>Réduction de bruit et son ambiant</h2>
+  <p>Le casque a trois façons d'écouter le monde autour de toi.</p>
+  <div class="seg ctl" data-k="ascMode">
+    <button data-v="nc">Réduction de bruit</button><button data-v="amb">Son ambiant</button><button data-v="off">Désactivé</button>
+  </div>
+  <p class="d"><b>Réduction de bruit</b> : efface les bruits (moteur, clim, foule). <b>Son ambiant</b> : les micros te font entendre l'extérieur (rue, annonces). <b>Désactivé</b> : ni l'un ni l'autre, c'est là que la batterie dure le plus.</p>
+  <div class="ctl" id="ambBox">
+    <h3>Niveau du son ambiant</h3>
+    <input type="range" min="1" max="20" id="ascLvl" aria-label="Niveau du son ambiant">
+    <div class="lvl"><span>1 : un peu</span><b id="ascLvlV">–</b><span>20 : beaucoup</span></div>
+    <div class="row"><div><div class="t">Voix seulement</div><div class="d">En son ambiant, laisse passer les voix et filtre le reste (bruit de fond).</div></div>
+      <button class="sw" role="switch" aria-checked="false" id="ascFocus" aria-label="Voix seulement"></button></div>
+  </div>
+  <h3>Optimiseur de réduction de bruit</h3>
+  <p class="d">Le casque mesure ta tête, tes lunettes, tes cheveux et la pression de l'air (avion, montagne) pour ajuster la réduction de bruit. Mets le casque sur la tête, ne bouge pas, ~10 secondes.</p>
+  <div class="ctl"><button id="btnOpt">Lancer l'optimiseur</button> <span class="d" id="optState"></span></div>
+</section>
+
+<section class="card" id="eqs">
+  <h2>Égaliseur</h2>
+  <p>Change la couleur du son : plus de basses, des voix plus claires, des aigus plus brillants.</p>
+  <select class="ctl" id="eqPreset" aria-label="Ambiance de son">
+    <option value="0">Désactivé (son d'origine)</option><option value="16">Plus de basses</option><option value="15">Plus d'aigus</option>
+    <option value="10">Brillant</option><option value="11">Énergique</option><option value="12">Doux</option><option value="13">Détendu</option>
+    <option value="14">Voix (chant)</option><option value="17">Parole (podcasts, appels)</option><option value="160">Personnalisé</option>
+    <option value="161">Mon réglage 1</option><option value="162">Mon réglage 2</option>
+  </select>
+  <p class="d">Bouge un curseur pour faire ton propre réglage. Le premier, « Clear Bass », ajoute des basses profondes sans écraser le reste.</p>
+  <div class="eq ctl" id="eqBands"></div>
+</section>
+
+<section class="card" id="ctl">
+  <h2>Commandes du casque</h2>
+  <div class="row ctl"><div><div class="t">Pavé tactile</div><div class="d">La surface de l'écouteur droit. Désactivé = plus aucun geste (pas de pause, volume, Speak-to-Chat, etc.). Utile si tu le touches sans faire exprès.</div></div>
+    <button class="sw" role="switch" aria-checked="false" id="touch" aria-label="Pavé tactile"></button></div>
+  <div class="ctl">
+    <h3>Bouton CUSTOM (écouteur gauche)</h3>
+    <p class="d">Ce que fait un appui sur le petit bouton à côté du bouton d'allumage.</p>
+    <div class="seg" data-k="ncBtn"><button data-v="0">Changer de mode</button><button data-v="1">Assistant Google</button><button data-v="2">Alexa</button></div>
+    <p class="d">« Changer de mode » = passe de Réduction de bruit → Son ambiant → Désactivé. Un appui long (~2 s) lance l'optimiseur.</p>
+  </div>
+</section>
+
+<section class="card" id="port">
+  <h2>Capteur de port</h2>
+  <p>Un petit capteur dans l'écouteur gauche sait si le casque est sur ta tête.</p>
+  <div class="row ctl"><div><div class="t">Pause quand j'enlève le casque</div><div class="d">La musique s'arrête quand tu l'enlèves et reprend quand tu le remets.</div></div>
+    <button class="sw" role="switch" aria-checked="false" id="pause" aria-label="Pause automatique"></button></div>
+  <div class="ctl"><h3>Extinction automatique</h3>
+    <select id="apo" aria-label="Extinction automatique">
+      <option value="16-0">Quand j'enlève le casque</option><option value="17-0">Jamais</option>
+      <option value="0-0">Après 5 min sans son</option><option value="1-1">Après 30 min</option><option value="2-2">Après 1 h</option><option value="3-3">Après 3 h</option>
+    </select>
+    <p class="d">Les durées existent sur d'autres casques Sony ; si le tien les refuse, le choix revient tout seul.</p></div>
+</section>
+
+<section class="card" id="autres">
+  <h2>Autres réglages</h2>
+  <div class="row ctl"><div><div class="t">DSEE Extreme</div><div class="d">Le casque « recrée » les détails perdus des musiques compressées (Spotify, YouTube). Un peu plus de batterie utilisée.</div></div>
+    <button class="sw" role="switch" aria-checked="false" id="dsee" aria-label="DSEE Extreme"></button></div>
+  <div class="row ctl"><div><div class="t">Annonces vocales</div><div class="d">La voix qui dit « Power on », « Bluetooth connected », « Noise cancelling »… Désactivé = de simples bips.</div></div>
+    <button class="sw" role="switch" aria-checked="false" id="voice" aria-label="Annonces vocales"></button></div>
+  <div class="row ctl"><div><div class="t">Éteindre le casque</div><div class="d">Sans toucher au bouton.</div></div>
+    <button id="btnOff">Éteindre</button></div>
+</section>
+
+<section class="card" id="gestes">
+  <h2>Les gestes cachés</h2>
+  <p>Tout se fait sur l'<b>écouteur droit</b>, du bout du doigt.</p>
+  <div class="fig"><svg viewBox="0 -24 300 274" role="img" aria-label="Écouteur droit vu de côté, avec les directions de glissement">
+    <defs><radialGradient id="g" cx=".4" cy=".35"><stop offset="0" stop-color="#5a5550"/><stop offset="1" stop-color="#25221f"/></radialGradient></defs>
+    <ellipse cx="150" cy="122" rx="92" ry="102" fill="#000" opacity=".15" transform="translate(4 6)"/>
+    <ellipse cx="150" cy="118" rx="92" ry="102" fill="url(#g)"/>
+    <ellipse cx="150" cy="118" rx="70" ry="80" fill="none" stroke="#d98a5c" stroke-width="2" stroke-dasharray="5 5"/>
+    <g stroke="#f4e4d9" stroke-width="4" fill="#f4e4d9" stroke-linecap="round">
+      <line x1="150" y1="92" x2="150" y2="58"/><path d="M140 62 150 48 160 62z"/>
+      <line x1="150" y1="144" x2="150" y2="178"/><path d="M140 174 150 188 160 174z"/>
+      <line x1="124" y1="118" x2="92" y2="118"/><path d="M96 108 82 118 96 128z"/>
+      <line x1="176" y1="118" x2="208" y2="118"/><path d="M204 108 218 118 204 128z"/>
+    </g>
+    <text x="150" y="-8" text-anchor="middle" font-size="14" fill="var(--ink)">volume +</text>
+    <text x="150" y="246" text-anchor="middle" font-size="14" fill="var(--ink)">volume −</text>
+    <text x="38" y="122" text-anchor="middle" font-size="13" fill="var(--ink)">préc.</text>
+    <text x="262" y="122" text-anchor="middle" font-size="13" fill="var(--ink)">suivant</text>
+  </svg></div>
+  <div id="gList"></div>
+  <div class="why"><b>Ce qui peut changer tout seul :</b> Speak-to-Chat (quand tu parles), Attention rapide (main sur l'écouteur), le capteur de port (pause quand le casque bouge sur la tête), et le <b>Contrôle adaptatif du son</b> de l'appli Sony : il change de mode selon que tu marches, cours ou es dans les transports. Ce dernier vit dans l'appli Sony, pas dans le casque : si l'appli est installée, désactive-le dedans ou désinstalle-la.</div>
+</section>
+
+<section class="card">
+  <h2>Journal technique</h2>
+  <p class="d">Si un réglage ne marche pas, copie ce journal et colle-le à Claude.</p>
+  <button id="btnCopy">Copier le journal</button>
+  <pre id="log"></pre>
+</section>
+</main>
+
+<script>
+{
+const V1='96cc203e-5068-46ad-b32d-e316f5e069ba', V2='956c7b26-d49a-4ba8-b03f-b17d393cb6e2';
+const $=id=>document.getElementById(id);
+const st={asc:{mode:null,focus:false,level:10,branch:2},stc:{on:null,sens:0,focus:false,time:1},eq:{preset:null,bands:[0,0,0,0,0,0]},
+  touch:null,ncBtn:null,pause:null,apo:null,dsee:null,voice:null,bat:null,chg:false,codec:null,fw:null,opt:null,press:null};
+let port=null,reader=null,writer=null,seq=0,queue=[],busy=false,ackWait=null,inited=false,demo=false,initTries=0;
+const logLines=[];
+const hex=a=>[...a].map(b=>b.toString(16).padStart(2,'0')).join(' ');
+function log(s){const t=new Date().toLocaleTimeString('fr-FR');logLines.push(t+'  '+s);if(logLines.length>400)logLines.shift();$('log').textContent=logLines.slice(-120).join('\n')}
+function say(text,kind){const m=$('msg');m.textContent=text;m.className='msg show '+(kind||'inf');if(!text)m.className='msg'}
+
+/* ---- Trames Sony : 3E [type seq len(4) payload checksum] 3C, avec échappement ---- */
+function esc(arr){const o=[];for(const b of arr){if(b===0x3c||b===0x3d||b===0x3e)o.push(0x3d,b&0xef);else o.push(b)}return o}
+function encode(type,sq,payload){const body=[type,sq,(payload.length>>>24)&255,(payload.length>>>16)&255,(payload.length>>>8)&255,payload.length&255,...payload];
+  const cs=body.reduce((a,b)=>a+b,0)&255;return new Uint8Array([0x3e,...esc([...body,cs]),0x3c])}
+function decode(raw){const u=[];for(let i=1;i<raw.length-1;i++){if(raw[i]===0x3d){i++;u.push(raw[i]|0x10)}else u.push(raw[i])}
+  if(u.length<7)return null;const cs=u.pop();if((u.reduce((a,b)=>a+b,0)&255)!==cs)return null;
+  const len=(u[2]<<24)|(u[3]<<16)|(u[4]<<8)|u[5];const p=u.slice(6);if(p.length!==len)return null;return{type:u[0],seq:u[1],p}}
+
+let wchain=Promise.resolve();
+function rawWrite(bytes){wchain=wchain.then(()=>writer.write(bytes)).catch(e=>log('Erreur écriture : '+e.message));return wchain}
+function send(payload,type=0x0c){
+  if(demo){log('(démo) envoyé '+hex(payload));return}
+  if(!writer)return;queue.push({type,payload});pump()}
+async function pump(){if(busy)return;busy=true;
+  while(queue.length&&writer){const r=queue.shift();const f=encode(r.type,seq,r.payload);log('→ '+hex(r.payload));await rawWrite(f);
+    const ok=await new Promise(res=>{ackWait=res;setTimeout(()=>res(false),1500)});ackWait=null;if(!ok)log('  (pas d\'accusé de réception)')}
+  busy=false}
+function onFrame(m){
+  if(m.type===0x01){if(m.seq!==seq)seq=m.seq;if(ackWait)ackWait(true);return}
+  rawWrite(encode(0x01,1-m.seq,[]));
+  log('← '+(m.type===0x0e?'[2] ':'')+hex(m.p));handle(m.type,m.p);render()}
+
+/* ---- Lecture des réponses du casque ---- */
+const b=v=>v===1?true:v===0?false:null;
+function handle(type,p){
+  const c=p[0];
+  if(type===0x0e){if((c===0x47||c===0x49)&&p.length>=4)st.voice=b(p[3]);return}
+  switch(c){
+  case 0x01: if(!inited){inited=true;log('Casque reconnu ('+hex(p)+')');setLocked(false);say('Connecté. Tu peux tout régler.','inf');readAll()}break;
+  case 0x05: if(p[1]===2){st.fw=String.fromCharCode(...p.slice(3,3+p[2]))}break;
+  case 0x11: case 0x13: st.bat=p[2];st.chg=p[3]===1;break;
+  case 0x19: case 0x1b: st.codec={0:'?',1:'SBC',2:'AAC',16:'LDAC',32:'aptX',33:'aptX HD'}[p[2]]||('code '+p[2]);break;
+  case 0x67: case 0x69: if(p.length>=8){st.asc.branch=p[3];
+      if(p[2]===0)st.asc.mode='off';else if(p[3]===2)st.asc.mode=p[4]===2?'nc':p[4]===1?'wind':'amb';else st.asc.mode=p[4]===1?'nc':'amb';
+      st.asc.focus=p[6]===1;if(p[7]>=1&&p[7]<=20)st.asc.level=p[7]}break;
+  case 0x85: st.opt=p[3];break;
+  case 0x87: case 0x89: if(p.length>=6)st.press=p[5]/10;break;
+  case 0xd7: case 0xd9: if(p[1]===0xd1)st.ncBtn=p[3];else if(p[1]===0xd2)st.touch=b(p[3]);break;
+  case 0xe7: case 0xe9: if(p[1]===2)st.dsee=b(p[3]);break;
+  case 0xf7: case 0xf9: if(p[1]===4)st.apo=p[3]+'-'+p[4];else if(p[1]===3)st.pause=b(p[3]);else if(p[1]===5)st.stc.on=b(p[3]);break;
+  case 0xfb: case 0xfd: if(p[1]===5){st.stc.sens=p[3];st.stc.focus=p[4]===1;st.stc.time=p[5]}break;
+  case 0x57: case 0x59: if(p.length>=10){st.eq.preset=p[2];st.eq.bands=[p[4],p[5],p[6],p[7],p[8],p[9]].map(v=>v-10)}break;
+  }
+}
+function readAll(){[[4,2],[0x18,0],[0x10,0],[0x66,2],[0x86,1],[0xe6,2],[0xd6,0xd1],[0xd6,0xd2],[0xf6,3],[0xf6,4],[0xf6,5],[0xfa,5],[0x56,1]].forEach(p=>send(p));send([0x46,1,1],0x0e)}
+
+/* ---- Connexion Bluetooth (Web Serial) ---- */
+async function connect(uuid){
+  if(!('serial' in navigator)){say('Ce navigateur ne sait pas parler au casque. Ouvre cette page dans Chrome sur Android.','err');return}
+  try{
+    port=await navigator.serial.requestPort({filters:[{bluetoothServiceClassId:uuid}],allowedBluetoothServiceClassIds:[V1,V2]});
+    await port.open({baudRate:9600});
+  }catch(e){log('Connexion : '+e.name+' '+e.message);say(e.name==='NotFoundError'?'Aucun casque choisi. Vérifie qu\'il est relié en Bluetooth, puis réessaie.':'Connexion impossible : '+e.message+'. Ferme l\'appli Sony et réessaie.','err');return}
+  demo=false;writer=port.writable.getWriter();seq=0;inited=false;initTries=0;log('Canal ouvert ('+uuid.slice(0,8)+')');
+  $('pState').innerHTML='<span class="dot"></span>Connexion…';readLoop();sendInit()}
+function sendInit(){if(inited||!writer)return;initTries++;log('Bonjour au casque (essai '+initTries+')');queue.push({type:0x0c,payload:[0,0]});pump();
+  setTimeout(()=>{if(!inited&&writer){if(initTries<3)sendInit();else say('Le casque ne répond pas sur ce canal. Touche « Essayer l\'autre canal » dans l\'aide.','err')}},2500)}
+async function readLoop(){let buf=[];reader=port.readable.getReader();
+  try{for(;;){const{value,done}=await reader.read();if(done)break;
+    for(const x of value){if(x===0x3e)buf=[x];else if(buf.length){buf.push(x);if(x===0x3c){const m=decode(buf);buf=[];if(m)onFrame(m);else log('Trame illisible')}}}}}
+  catch(e){log('Lecture : '+e.message)}
+  finally{try{reader.releaseLock()}catch(_){}}
+  writer=null;inited=false;setLocked(true);render();say('Casque déconnecté.','inf')}
+async function disconnect(){try{await reader?.cancel()}catch(_){}try{writer?.releaseLock()}catch(_){}try{await port?.close()}catch(_){}port=null;writer=null}
+
+/* ---- Commandes envoyées ---- */
+function sendAsc(){const a=st.asc,br=a.branch===0?0:2;
+  const mb=br===2?({nc:2,wind:1}[a.mode]||0):(a.mode==='nc'?1:0);
+  send([0x68,2,a.mode==='off'?0:0x11,br,mb,1,a.focus?1:0,(a.mode==='nc'||a.mode==='wind')?0:a.level])}
+function sendStcCfg(){send([0xfc,5,0,st.stc.sens,st.stc.focus?1:0,st.stc.time])}
+function sendEqBands(){send([0x58,1,0xff,6,...st.eq.bands.map(v=>v+10)]);st.eq.preset=0xa0}
+const toggles={
+  stcOn:v=>{st.stc.on=v;send([0xf8,5,1,v?1:0])},
+  stcFocus:v=>{st.stc.focus=v;sendStcCfg()},
+  ascFocus:v=>{st.asc.focus=v;sendAsc()},
+  touch:v=>{st.touch=v;send([0xd8,0xd2,1,v?1:0])},
+  pause:v=>{st.pause=v;send([0xf8,3,0,v?1:0])},
+  dsee:v=>{st.dsee=v;send([0xe8,2,0,v?1:0])},
+  voice:v=>{st.voice=v;send([0x48,1,1,v?1:0],0x0e)}};
+const segs={
+  ascMode:v=>{st.asc.mode=v;sendAsc()},
+  stcSens:v=>{st.stc.sens=+v;sendStcCfg()},
+  stcTime:v=>{st.stc.time=+v;sendStcCfg()},
+  ncBtn:v=>{st.ncBtn=+v;send([0xd8,0xd1,2,+v])}};
+
+/* ---- Affichage ---- */
+const EQN=['Clear Bass','400 Hz','1 kHz','2,5 kHz','6,3 kHz','16 kHz'];
+$('eqBands').innerHTML=EQN.map((n,i)=>`<label><span class="v" id="eqv${i}">0</span><input type="range" min="-10" max="10" step="1" value="0" data-i="${i}" aria-label="${n}"><span>${n}</span></label>`).join('');
+const GEST=[
+  ['tap2','Deux petites tapes','Lecture / pause. Pendant un appel : décrocher ou raccrocher.'],
+  ['swipe','Glisser vers l\'avant ou l\'arrière','Morceau suivant ou précédent.'],
+  ['swipeV','Glisser vers le haut ou le bas','Volume plus fort ou moins fort. Garde le doigt posé à la fin pour continuer.'],
+  ['hold1','Un doigt appuyé ~2 s','Lance l\'assistant vocal du téléphone (Google).'],
+  ['palm','Toute la main posée sur l\'écouteur','« Attention rapide » : la musique baisse d\'un coup et tu entends dehors, tant que la main reste. Enlève-la : tout revient.'],
+  ['hold2','Deux doigts appuyés ~2 s','Allume ou éteint Speak-to-Chat. C\'est le geste caché qui le réactive sans que tu le saches.']];
+const ICON={tap2:'<circle cx="22" cy="30" r="7"/><circle cx="38" cy="30" r="7"/>',swipe:'<path d="M10 30h40M42 22l8 8-8 8" fill="none" stroke-width="4"/>',
+  swipeV:'<path d="M30 50V10M22 18l8-8 8 8" fill="none" stroke-width="4"/>',hold1:'<circle cx="30" cy="30" r="9"/><circle cx="30" cy="30" r="16" fill="none" stroke-width="2"/>',palm:'<rect x="12" y="10" width="36" height="40" rx="14"/>',
+  hold2:'<circle cx="22" cy="30" r="8"/><circle cx="38" cy="30" r="8"/><circle cx="30" cy="30" r="22" fill="none" stroke-width="2"/>'};
+$('gList').innerHTML=GEST.map(([k,t,d])=>`<div class="gest"><svg viewBox="0 0 60 60" aria-hidden="true"><rect width="60" height="60" rx="14" fill="var(--cu-soft)"/><g fill="var(--cu)" stroke="var(--cu)">${ICON[k]}</g></svg><div><div class="t"><b>${t}</b></div><div class="d">${d}</div></div></div>`).join('')
+  +`<div class="gest"><svg viewBox="0 0 60 60" aria-hidden="true"><rect width="60" height="60" rx="14" fill="var(--cu-soft)"/><circle cx="30" cy="30" r="12" fill="var(--cu)"/></svg><div><div class="t"><b>Bouton CUSTOM (écouteur gauche)</b></div><div class="d">Appui court : change de mode (ou assistant, selon le réglage plus haut). Appui ~2 s : optimiseur de réduction de bruit.</div></div></div>`;
+
+function setSw(id,v){const e=$(id);e.setAttribute('aria-checked',v?'true':'false')}
+function setSeg(k,v){document.querySelectorAll(`.seg[data-k="${k}"] button`).forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.v===String(v))))}
+function setLocked(l){document.body.classList.toggle('locked',l)}
+const OPT={0:'',1:'Vérification du port…',2:'Mesure de la pression…',16:'Analyse en cours…',17:'Terminé ✓'};
+function render(){
+  const live=!!writer||demo;
+  $('pState').className='pill'+(inited||demo?' on':'');
+  $('pState').innerHTML='<span class="dot"></span>'+(demo?'Démo (sans casque)':inited?'Connecté':writer?'Connexion…':'Pas connecté');
+  $('btnConnect').textContent=live?'Se déconnecter':'Se connecter au casque';
+  $('pBat').textContent=st.bat==null?'–':st.bat+' %'+(st.chg?' (charge)':'');
+  $('pCodec').textContent=st.codec||'–';$('pFw').textContent=st.fw||'–';
+  setSw('stcOn',st.stc.on);setSw('stcFocus',st.stc.focus);setSeg('stcSens',st.stc.sens);setSeg('stcTime',st.stc.time);
+  setSeg('ascMode',st.asc.mode==='wind'?'nc':st.asc.mode);setSw('ascFocus',st.asc.focus);
+  $('ascLvl').value=st.asc.level;$('ascLvlV').textContent=st.asc.level;$('ambBox').style.opacity=st.asc.mode==='amb'?1:.45;
+  $('optState').textContent=(OPT[st.opt]??'')+(st.press?` · pression ${st.press.toFixed(1)} atm`:'');
+  if(st.eq.preset!=null)$('eqPreset').value=String(st.eq.preset);
+  st.eq.bands.forEach((v,i)=>{const r=document.querySelector(`#eqBands input[data-i="${i}"]`);if(document.activeElement!==r)r.value=v;$('eqv'+i).textContent=(v>0?'+':'')+v});
+  setSw('touch',st.touch);setSeg('ncBtn',st.ncBtn);setSw('pause',st.pause);if(st.apo)$('apo').value=st.apo;
+  setSw('dsee',st.dsee);setSw('voice',st.voice)}
+
+/* ---- Événements ---- */
+Object.keys(toggles).forEach(id=>$(id).addEventListener('click',()=>{toggles[id]($(id).getAttribute('aria-checked')!=='true');render()}));
+document.querySelectorAll('.seg').forEach(s=>s.addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;segs[s.dataset.k](x.dataset.v);render()}));
+let lt;$('ascLvl').addEventListener('input',e=>{st.asc.level=+e.target.value;$('ascLvlV').textContent=st.asc.level;clearTimeout(lt);lt=setTimeout(()=>{if(st.asc.mode!=='amb')st.asc.mode='amb';sendAsc();render()},250)});
+let et;$('eqBands').addEventListener('input',e=>{const i=+e.target.dataset.i;st.eq.bands[i]=+e.target.value;$('eqv'+i).textContent=(st.eq.bands[i]>0?'+':'')+st.eq.bands[i];clearTimeout(et);et=setTimeout(()=>{sendEqBands();render()},300)});
+$('eqPreset').addEventListener('change',e=>{const v=+e.target.value;st.eq.preset=v;send([0x58,1,v,0]);if(!demo)setTimeout(()=>send([0x56,1]),400)});
+$('apo').addEventListener('change',e=>{st.apo=e.target.value;const[a,c]=st.apo.split('-').map(Number);send([0xf8,4,1,a,c])});
+$('btnOpt').addEventListener('click',()=>{send([0x84,1,0,1]);if(demo){st.opt=17;st.press=1.0;render()}});
+$('btnOff').addEventListener('click',()=>{send([0x22,0,1]);say('Commande d\'extinction envoyée.','inf')});
+$('btnConnect').addEventListener('click',async()=>{if(writer||demo){demo=false;await disconnect();setLocked(true);render();return}say('');connect(V1)});
+$('btnAlt').addEventListener('click',async()=>{await disconnect();connect(V2)});
+$('btnDemo').addEventListener('click',()=>{demo=true;inited=false;Object.assign(st,{touch:true,ncBtn:0,pause:true,apo:'16-0',dsee:false,voice:true,bat:70,codec:'AAC',fw:'2.6.0'});
+  st.stc={on:true,sens:0,focus:false,time:1};st.asc={mode:'nc',focus:false,level:10,branch:2};st.eq={preset:0,bands:[0,0,0,0,0,0]};setLocked(false);say('Mode démo : rien n\'est envoyé au casque.','inf');render()});
+$('btnCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(logLines.join('\n'));say('Journal copié.','inf')}catch(_){say('Copie impossible : sélectionne le texte du journal à la main.','err')}});
+if(!('serial' in navigator))say('Ce navigateur ne sait pas parler au casque en Bluetooth. Il faut Chrome sur Android (version récente).','err');
+render();log('Page prête');
+}
+</script>
+</body>
+</html>
